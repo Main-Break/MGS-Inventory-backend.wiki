@@ -4,6 +4,12 @@ Esta é a API JSON, pensada para outros sistemas consumirem (por exemplo, o
 ERP da empresa). Documentação interativa (Swagger) disponível em
 `/docs` quando o servidor está no ar.
 
+Essas rotas continuam com os nomes em inglês (`/users`, `/materials`,
+`/itens`, `/verifications`), por serem um contrato externo já em uso. A
+interface web (ver [Interface Web](Interface-Web)) usa os mesmos nomes em
+português (`/app/usuarios`, `/app/materiais`, `/app/verificacoes`), mas é
+uma segunda porta de entrada para as mesmas regras, não uma API diferente.
+
 ## Autenticação
 
 `POST /auth/login` recebe e-mail e senha e devolve um token:
@@ -55,6 +61,13 @@ revalidado no banco, nunca só no conteúdo do token).
 | `GET /itens/{id}` | logado | Detalhe de um item. |
 | `PUT /itens/{id}` | `itens.edit` | Edita um item. |
 | `PATCH /itens/{id}/status?new_status=` | `itens.status` | Ativa, desativa ou apaga um item. |
+
+O corpo de `POST`/`PUT /itens` aceita também `shape` (`bastao_redondo`,
+`bastao_quadrado`, `tubo` ou `chapa`) e `stock_kg_erp` (saldo em quilos do
+ERP), usados no cálculo de peso e no batimento (ver [Banco de
+Dados](Banco-de-Dados)). Só a interface web tem as rotas de
+calcular-peso, importar e exportar por CSV, por serem auxiliares de tela,
+não parte do contrato da API (ver [Interface Web](Interface-Web)).
 
 ## Verificações
 

@@ -63,6 +63,13 @@ checagem de login e de permissão (`core.py`) e chamam o mesmo model. A
 JSON, a outra devolve uma página HTML. Isso significa que uma regra de
 negócio ou de permissão nunca precisa ser escrita duas vezes.
 
+Um exemplo concreto: o envio de uma foto para contagem é uma única função,
+`core.py::create_verification_from_photo` (salva a foto, roda a IA, grava
+a verificação). `routes/verifications.py::create_verification` (API) e
+`views/verifications.py::create_verification_view` (interface web, tela
+`/app/verificacoes/nova`) só chamam essa função e traduzem o resultado
+para JSON ou para uma página — a regra em si existe num lugar só.
+
 ## Responsabilidade de cada camada
 
 | Camada | Responsabilidade | Não faz |
@@ -76,6 +83,7 @@ negócio ou de permissão nunca precisa ser escrita duas vezes.
 | `register.py` | Liga todas as rotas (de `routes/` e `views/`) ao app FastAPI. | |
 | `main.py` | Sobe o servidor (`uvicorn`). | |
 | `CLI/cli.py` | Funções administrativas pelo terminal, direto nos models, sem passar pela API. Útil para manutenção no servidor. | Não tem autenticação própria: quem acessa o terminal do servidor já tem acesso total. |
+| `util/calculo_peso.py` | Calcula o peso teórico de um item pela geometria e pela densidade do material (volume × densidade). | Não conhece banco, nem rota: é uma função pura, como `util/security.py`. |
 
 ## Padrões de projeto usados
 

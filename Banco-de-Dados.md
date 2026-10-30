@@ -57,11 +57,13 @@ erDiagram
         varchar category
         char_36 material_id FK
         varchar unit
-        decimal weight_kg
+        enum shape "bastao_redondo, bastao_quadrado, tubo ou chapa"
+        decimal weight_kg "peso unitario, calculado ou manual"
         decimal height_cm
         decimal width_cm
         decimal length_cm
-        int stock_quantity
+        int stock_quantity "peças"
+        decimal stock_kg_erp "saldo em kg do ERP, para o batimento"
         int min_stock
         varchar location
         enum status
@@ -128,4 +130,32 @@ Se, no futuro, uma tabela já existente precisar de uma coluna nova, quem
 alterar `database.sql` deve acrescentar também o `ALTER TABLE` necessário
 no mesmo arquivo (o `CREATE TABLE IF NOT EXISTS` não altera uma tabela que
 já existe). O arquivo continua sendo a representação completa e atual do
-banco, nunca um histórico de passos para montar.
+banco, nunca um histórico de passos para montar. Foi exatamente assim que
+`shape` e `stock_kg_erp` entraram em `itens`: `database.sql` tem o `CREATE
+TABLE` já com as colunas (schema consolidado) e, logo depois, um `ALTER
+TABLE itens ADD COLUMN IF NOT EXISTS ...` para quem já tinha a tabela
+criada sem elas.
+
+## Geometria do item (`shape`)
+
+`height_cm`/`width_cm`/`length_cm` são lidos de um jeito diferente
+conforme o `shape` do item, usado pelo cálculo de peso (ver [Interface
+Web](Interface-Web) e `util/calculo_peso.py`):
+
+| `shape` | `width_cm` | `height_cm` | `length_cm` |
+|---|---|---|---|
+| `bastao_redondo` | diâmetro | (não usado) | comprimento |
+| `bastao_quadrado` | (não usado) | lado | comprimento |
+| `tubo` | diâmetro externo | diâmetro interno | comprimento |
+| `chapa` | largura | espessura | comprimento |
+
+## Batimento por peso
+
+`weight_kg` é o peso unitário (calculado pela geometria, ou digitado à
+mão) e `stock_kg_erp` é o saldo em quilos vindo do ERP (digitado ou
+importado por CSV). O peso teórico do estoque é `stock_quantity *
+weight_kg`; quando ele diverge de `stock_kg_erp` em mais de 5%, o item
+aparece na fila de divergências (`models/itens.py::list_with_divergence`,
+`TOLERANCIA_DIVERGENCIA`). Nenhum desses dois campos é obrigatório: um
+item sem `weight_kg` ou sem `stock_kg_erp` simplesmente não entra no
+cálculo.

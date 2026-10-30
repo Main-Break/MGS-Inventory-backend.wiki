@@ -53,7 +53,10 @@ classDiagram
     class DataItem {
         +TABLE = "itens"
         +UNIQUE_COLUMNS: dict
+        +TOLERANCIA_DIVERGENCIA = 0.05
         +find_by_id(item_id) tuple
+        +find_by_sku(sku) tuple
+        +find_by_barcode(barcode) tuple
         +check_duplicate(data, item_id) str
         +clean(data) dict
         +create(data) tuple
@@ -61,6 +64,8 @@ classDiagram
         +set_status(item_id, status) tuple
         +list_all() tuple
         +search(term) tuple
+        +import_row(data) tuple
+        +list_with_divergence() tuple
     }
 
     class DataVerification {
@@ -101,6 +106,32 @@ Toda função pública de um model devolve uma tupla `(sucesso, dado)`: se
 `sucesso` é `True`, `dado` é o registro ou a lista pedida; se é `False`,
 `dado` é uma mensagem de erro já pronta para ser mostrada a quem usou o
 sistema.
+
+`import_row` cria ou atualiza um item pelo SKU (upsert, usado pela
+importação de planilha, ver [Interface Web](Interface-Web)).
+`list_with_divergence` compara o peso teórico do estoque com o saldo do
+ERP e devolve os itens acima da tolerância, ordenados pelo maior impacto
+em quilos (fila de divergências).
+
+## Cálculo de peso (`util/calculo_peso.py`)
+
+Função pura, sem banco nem rotas, igual `util/security.py`:
+
+```mermaid
+classDiagram
+    class calculo_peso_py {
+        <<módulo>>
+        +SHAPES: list
+        +peso_kg(shape, density_g_cm3, height_cm, width_cm, length_cm) float
+    }
+```
+
+`peso_kg` calcula o volume (uma fórmula por `shape`: bastão redondo,
+bastão quadrado, tubo ou chapa — ver [Banco de Dados](Banco-de-Dados)) e
+multiplica pela densidade do material. Validado em teste contra a tabela
+oficial de pesos e medidas da MGS. Usado tanto pela rota auxiliar `GET
+/app/itens/calcular-peso` (botão "Calcular peso" do formulário) quanto
+pelo `seed_data.py`, para os pesos de exemplo não serem digitados à mão.
 
 ## Reconhecimento por IA (`neural/`)
 
@@ -157,6 +188,7 @@ classDiagram
         +has_permission(user, permission) bool
         +require_permission(permission) Callable
         +web_context(user, extra) dict
+        +create_verification_from_photo(user, item_id, filename, content) tuple
     }
 
     class Config {
@@ -180,3 +212,9 @@ classDiagram
 permissão (ex: `"materials.edit"`), ela devolve uma função pronta para ser
 usada como dependência do FastAPI em qualquer rota, de `routes/` ou de
 `views/`.
+
+`create_verification_from_photo` centraliza a regra de salvar a foto,
+rodar `Neural.count_items` e gravar a verificação. É chamada tanto por
+`routes/verifications.py::create_verification` (API JSON) quanto por
+`views/verifications.py::create_verification_view` (interface web), para
+a regra não existir em dois lugares.

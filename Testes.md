@@ -22,9 +22,13 @@ criação do gestor inicial que acontece em produção (`core.py::lifespan`).
 | `tests/test_auth.py` | Login com senha certa, senha errada, usuário desativado, mensagem genérica para e-mail inexistente. |
 | `tests/test_permissions.py` | Funcionário sem permissão recebe 403; gestor libera/retira permissão e o acesso muda na hora; funcionário nunca cadastra ou altera um gestor, mesmo com `users.create`/`users.status` liberado. |
 | `tests/test_materials.py` | Criar, editar, mudar status (ativo → desativado → apagado), sigla duplicada. |
-| `tests/test_itens.py` | Criar, editar, mudar status, label duplicado, material inexistente, busca por texto. |
+| `tests/test_itens.py` | Criar, editar, mudar status, label duplicado, material inexistente, busca por texto, `import_row` (cria, atualiza pelo SKU, sem SKU sempre cria), `find_by_sku`. |
 | `tests/test_users.py` | Criar, e-mail duplicado, busca por nome, perfil próprio (`/me`), mudar status. |
 | `tests/test_verifications.py` | Envio de foto sem modelo treinado responde 503, extensão inválida, listagem respeitando `verifications.view_all`, aprovação exigindo permissão. |
+| `tests/test_calculo_peso.py` | Cada `shape` (bastão redondo, quadrado, tubo, chapa), ancorado na tabela oficial de pesos e medidas da MGS, dimensão faltando vira zero, formato desconhecido levanta erro. |
+| `tests/test_divergencias.py` | Item sem peso/saldo do ERP não aparece; dentro da tolerância não aparece; acima da tolerância aparece com os campos calculados certos; ordenação pelo maior impacto em kg; item desativado não entra na fila. |
+
+50 testes no total.
 
 ## Fixtures principais (`tests/conftest.py`)
 

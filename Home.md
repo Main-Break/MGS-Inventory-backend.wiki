@@ -13,12 +13,17 @@ reprova) cada verificação.
 O sistema expõe duas interfaces, construídas sobre a mesma base de código:
 
 - **API JSON**, para outros sistemas da empresa (como o ERP) consumirem.
-- **Interface web**, com dashboard, cadastros e listagens, para uso direto
-  por quem administra o estoque.
+- **Interface web**, com dashboard, cadastros, listagens e gráficos, para
+  uso direto por quem administra o estoque.
 
-Este MVP entrega a base completa de cadastro, autenticação, permissões e as
-duas interfaces. O modelo de IA treinado para o reconhecimento das fotos
-fica fora do escopo desta entrega (ver [Pendências e Próximos
+Além da contagem por foto, o sistema faz o **batimento por peso**: a partir
+da geometria e do material de cada item, calcula o peso teórico do estoque
+(peças × peso unitário) e compara com o saldo em quilos do ERP, sinalizando
+divergências por ordem de impacto — o problema real descrito na proposta de
+parceria com a MGS (466 itens com kg e peças que não batiam).
+
+O modelo de IA treinado para o reconhecimento das fotos é o único ponto
+fora do escopo desta entrega (ver [Pendências e Próximos
 Passos](Pendencias-e-Proximos-Passos)).
 
 ## Por onde começar
@@ -41,10 +46,12 @@ código, esta é a ordem sugerida de leitura:
 7. **[Segurança](Seguranca)**: como senha, token e proteção contra SQL
    Injection são tratados.
 8. **[Como Rodar o Projeto](Como-Rodar)**: passo a passo para subir o
-   ambiente localmente.
-9. **[Testes Automatizados](Testes)**: como a suíte de testes está
-   organizada e como rodá-la.
-10. **[Pendências e Próximos Passos](Pendencias-e-Proximos-Passos)**: o que
+   ambiente localmente ou via Docker.
+9. **[Deploy](Deploy)**: como a aplicação está publicada no servidor de
+   testes, para quem for mexer nisso depois.
+10. **[Testes Automatizados](Testes)**: como a suíte de testes está
+    organizada e como rodá-la.
+11. **[Pendências e Próximos Passos](Pendencias-e-Proximos-Passos)**: o que
     ficou de fora desta entrega e o que considerar a seguir.
 
 ## Resumo técnico
@@ -55,8 +62,10 @@ código, esta é a ordem sugerida de leitura:
 | Framework web | FastAPI |
 | Banco de dados | MySQL / MariaDB (sem ORM, SQL direto) |
 | Autenticação | Token JWT (header, na API) ou cookie (na interface web) |
-| Testes | pytest, contra um banco de teste real |
+| Interface web | Bootstrap 5 + Chart.js, vendorizados, sem build step |
+| Testes | pytest, 50 testes, contra um banco de teste real |
 | IA de reconhecimento | YOLO (via biblioteca `ultralytics`), modelo treinado fica fora desta entrega |
+| Deploy de teste | Docker (Dockerfile + docker-compose.yml), container isolado |
 
 ## Onde fica o quê no repositório
 

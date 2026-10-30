@@ -9,5 +9,6 @@
 - [Interface Web](Interface-Web)
 - [Segurança](Seguranca)
 - [Como Rodar o Projeto](Como-Rodar)
+- [Deploy](Deploy)
 - [Testes Automatizados](Testes)
 - [Pendências e Próximos Passos](Pendencias-e-Proximos-Passos)

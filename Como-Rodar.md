@@ -69,7 +69,20 @@ python main.py
 Na primeira subida, o esquema do banco é criado sozinho, e um usuário
 gestor é criado com o `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `.env`.
 
-### 5. Funções administrativas pelo terminal
+### 5. Dados de exemplo (opcional)
+
+```bash
+python seed_data.py
+```
+
+Popula materiais e itens reais da MGS (densidades da tabela oficial,
+nomes e dimensões de bastões/chapas do catálogo), funcionários de
+exemplo e algumas verificações, incluindo duas divergências de peso de
+propósito, só para ver as telas com dado de verdade. Não é parte do
+sistema (não é importado por nenhum outro arquivo), pode rodar quantas
+vezes quiser: o que já existe é ignorado, nada duplica.
+
+### 6. Funções administrativas pelo terminal
 
 ```bash
 python -m CLI.cli
@@ -78,6 +91,18 @@ python -m CLI.cli
 Dá acesso direto aos models (usuários, itens, materiais, verificações,
 treino do modelo), sem passar pela autenticação da API. Pensado para uso
 no próprio servidor, por quem já tem acesso a ele.
+
+## Alternativa: rodar com Docker
+
+```bash
+cp .env.example .env    # preencha, incluindo DB_ROOT_PASSWORD
+docker compose up -d --build
+```
+
+`docker-compose.yml` sobe dois containers isolados: a aplicação e um
+MariaDB próprio (`DB_HOST=db` já é setado automaticamente pelo compose).
+Útil para testar num ambiente igual ao de produção, sem instalar Python
+nem MariaDB na máquina. Mais detalhes de um deploy real em [Deploy](Deploy).
 
 ## Variável de ambiente para outro front-end
 
